@@ -9,6 +9,8 @@ export default function Header({
   authLoading,
   onLogin,
   onLogout,
+  hasApiKey,
+  onOpenAiSettings,
 }) {
   const tabs = [
     { key: 'research', label: '연구 자료', icon: '📚', count: counts.research },
@@ -32,7 +34,7 @@ export default function Header({
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-64">
+            <div className="relative w-full sm:w-60">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
               <input
                 type="search"
@@ -43,38 +45,51 @@ export default function Header({
               />
             </div>
 
-            {authLoading ? (
-              <div className="h-9 w-32 animate-pulse rounded-full bg-slate-100" />
-            ) : user ? (
-              <div className="flex items-center justify-between gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-1.5 sm:justify-start">
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-semibold ${
-                      isAdmin ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-600'
-                    }`}
-                  >
-                    {isAdmin ? '관리자' : '읽기 전용'}
-                  </span>
-                  <span className="max-w-[140px] truncate font-medium text-slate-700" title={user.email}>
-                    {user.email}
-                  </span>
-                </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAdmin && (
                 <button
-                  onClick={onLogout}
-                  className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100"
+                  onClick={onOpenAiSettings}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                  title="Gemini API 키 설정"
                 >
-                  로그아웃
+                  <span className={`h-2 w-2 rounded-full ${hasApiKey ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                  <span>✨ AI 설정</span>
                 </button>
-              </div>
-            ) : (
-              <button
-                onClick={onLogin}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-700"
-              >
-                <span>🔐</span>
-                <span>관리자 Google 로그인</span>
-              </button>
-            )}
+              )}
+
+              {authLoading ? (
+                <div className="h-9 w-32 animate-pulse rounded-full bg-slate-100" />
+              ) : user ? (
+                <div className="flex items-center justify-between gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-3 pr-1.5 sm:justify-start">
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-semibold ${
+                        isAdmin ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {isAdmin ? '관리자' : '읽기 전용'}
+                    </span>
+                    <span className="max-w-[120px] truncate font-medium text-slate-700" title={user.email}>
+                      {user.email}
+                    </span>
+                  </div>
+                  <button
+                    onClick={onLogout}
+                    className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100"
+                  >
+                    로그아웃
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={onLogin}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-700"
+                >
+                  <span>🔐</span>
+                  <span>관리자 Google 로그인</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

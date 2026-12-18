@@ -14,8 +14,10 @@ import {
 import Header from './components/Header.jsx'
 import ResearchTab from './components/ResearchTab.jsx'
 import IdeasTab from './components/IdeasTab.jsx'
+import AiSettingsModal from './components/AiSettingsModal.jsx'
 import { ADMIN_EMAIL, auth, db, googleProvider } from './firebase.js'
 import { sampleIdeas, sampleResearch } from './data/sampleData.js'
+import { getGeminiApiKey } from './utils/gemini.js'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('research')
@@ -27,6 +29,8 @@ export default function App() {
   const [dataLoading, setDataLoading] = useState(true)
   const [seeding, setSeeding] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [aiModalOpen, setAiModalOpen] = useState(false)
+  const [hasApiKey, setHasApiKey] = useState(() => Boolean(getGeminiApiKey()))
 
   const isAdmin = Boolean(user?.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase())
 
@@ -139,6 +143,8 @@ export default function App() {
         authLoading={authLoading}
         onLogin={handleLogin}
         onLogout={handleLogout}
+        hasApiKey={hasApiKey}
+        onOpenAiSettings={() => setAiModalOpen(true)}
       />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -188,9 +194,12 @@ export default function App() {
         ) : (
           <IdeasTab
             items={ideas}
+            researchItems={research}
             search={search}
             isAdmin={isAdmin}
             loading={dataLoading}
+            hasApiKey={hasApiKey}
+            onOpenAiSettings={() => setAiModalOpen(true)}
             onAdd={addItem('ideas')}
             onUpdate={updateItem('ideas')}
             onDelete={deleteItem('ideas')}
@@ -198,8 +207,12 @@ export default function App() {
         )}
       </main>
 
+      {isAdmin && aiModalOpen && (
+        <AiSettingsModal onClose={() => setAiModalOpen(false)} onSaved={(saved) => setHasApiKey(saved)} />
+      )}
+
       <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-400">
-        © 2026 강의·연구 아카이브 · Firebase 실시간 데이터베이스 연동
+        © 2026 강의·연구 아카이브 · Firebase & Gemini AI 연동
       </footer>
     </div>
   )
